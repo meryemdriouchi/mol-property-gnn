@@ -1,0 +1,27 @@
+# Self-supervised pretraining by atom-attribute masking (Hu et al. 2020).
+# Input: a plain text file with ONE SMILES per line and no labels
+# (e.g. a 100k-250k molecule subset of ZINC or ChEMBL).
+# The bundled sample file lets the whole pipeline run without downloads.
+smiles_file: data/sample_smiles.txt
+mask_rate: 0.15                   # fraction of atoms whose features get masked
+
+model:
+  architecture: gin               # encoder architecture (must match fine-tuning model)
+  hidden: 300
+  num_layers: 5
+  mlp_layers: 2
+  aggr: add
+  train_eps: false
+  dropout: 0.5                    # applied on layer outputs during pretraining too
+
+train:
+  batch_size: 256
+  lr: 0.001
+  weight_decay: 0.0
+  epochs: 10                      # bump up (e.g. 50) for a real unlabeled corpus
+  val_frac: 0.05                  # held-out molecules for masked-prediction accuracy
+  num_workers: 0
+
+output:
+  checkpoint: checkpoints/pretrain_encoder.pt
+  results_dir: results

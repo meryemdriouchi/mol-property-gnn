@@ -1,0 +1,41 @@
+# GIN config for BBBP (binary classification, 1 task).
+dataset: bbbp
+task_type: classification          # classification | regression
+data_dir: data
+
+seed: 0                           # base seed (per-run seeds = base + i)
+seeds: [0, 1, 2, 3, 4]            # seeds used by the experiment scripts
+
+split:
+  type: scaffold                  # scaffold | random | randomized_scaffold
+  train_frac: 0.8
+  val_frac: 0.1                   # test_frac is the remainder
+
+model:
+  architecture: gin               # gin | gine (gine additionally uses bond features)
+  hidden: 300
+  num_layers: 5
+  mlp_layers: 2                   # 1 or 2 linear layers inside each GIN MLP (paper ablation)
+  aggr: add                       # add (sum) | mean | max  (paper ablation)
+  readout_aggr: add               # graph readout pooling: add | mean | max (paper ablation)
+  train_eps: false                # true = learn epsilon per layer (paper ablation)
+  dropout: 0.5
+
+train:
+  loss: auto                      # auto (bce / masked_bce / mse by task type) | bce | masked_bce | mse
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.0
+  epochs: 100
+  patience: 20                    # early stopping patience (validation metric)
+  metric: roc_auc                 # validation metric: roc_auc | pr_auc | rmse
+  class_weight: false             # optional positive-class weighting for imbalanced data
+  num_workers: 0
+
+pretrain:
+  enabled: false                  # load pretrained encoder weights for fine-tuning
+  checkpoint: null                # path to encoder checkpoint, e.g. checkpoints/pretrain_encoder.pt
+
+output:
+  results_dir: results
+  checkpoint_dir: checkpoints

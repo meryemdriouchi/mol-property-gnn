@@ -1,0 +1,41 @@
+# GIN config for ESOL (regression: log solubility in mol/L).
+dataset: esol
+task_type: regression
+data_dir: data
+
+seed: 0
+seeds: [0, 1, 2, 3, 4]
+
+split:
+  type: scaffold
+  train_frac: 0.8
+  val_frac: 0.1
+
+model:
+  architecture: gin
+  hidden: 300
+  num_layers: 5
+  mlp_layers: 2
+  aggr: add
+  readout_aggr: add
+  train_eps: false
+  dropout: 0.5                    # regression with very little data: try 0.0 if underfitting
+
+train:
+  loss: mse
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.0
+  epochs: 200                     # ESOL is small; more epochs help
+  patience: 30
+  metric: rmse
+  class_weight: false
+  num_workers: 0
+
+pretrain:
+  enabled: false
+  checkpoint: null
+
+output:
+  results_dir: results
+  checkpoint_dir: checkpoints

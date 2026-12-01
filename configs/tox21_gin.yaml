@@ -1,0 +1,42 @@
+# GIN config for Tox21 (multi-task classification, 12 tasks, many missing labels).
+# Missing labels are handled by a masked BCE loss and masked metrics.
+dataset: tox21
+task_type: classification
+data_dir: data
+
+seed: 0
+seeds: [0, 1, 2, 3, 4]
+
+split:
+  type: scaffold
+  train_frac: 0.8
+  val_frac: 0.1
+
+model:
+  architecture: gin
+  hidden: 300
+  num_layers: 5
+  mlp_layers: 2
+  aggr: add
+  readout_aggr: add
+  train_eps: false
+  dropout: 0.5
+
+train:
+  loss: masked_bce                 # multi-task BCE that ignores NaN labels
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.0
+  epochs: 100
+  patience: 20
+  metric: roc_auc                  # mean over tasks that have both classes in val
+  class_weight: false
+  num_workers: 0
+
+pretrain:
+  enabled: false
+  checkpoint: null
+
+output:
+  results_dir: results
+  checkpoint_dir: checkpoints
