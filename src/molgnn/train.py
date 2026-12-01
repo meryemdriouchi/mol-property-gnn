@@ -102,6 +102,11 @@ def train_one_epoch(model, loader, optimizer, loss_fn, device) -> float:
     return total / max(n, 1)
 
 
+def _sigmoid(x: np.ndarray) -> np.ndarray:
+    """Numerically stable sigmoid (clips extreme logits to avoid overflow)."""
+    return 1.0 / (1.0 + np.exp(-np.clip(x, -30.0, 30.0)))
+
+
 @torch.no_grad()
 def evaluate(model, loader, device, task_type: str, num_tasks: int) -> dict[str, float]:
     """Loss + task metrics on one loader (no gradient, model in eval mode)."""
@@ -124,14 +129,12 @@ def evaluate(model, loader, device, task_type: str, num_tasks: int) -> dict[str,
     if num_tasks == 1:
         y_t = y_all[:, 0]
         if task_type == "classification":
-            probs = 1.0 / (1.0 + np.exp(-logits_all[:, 0]))  # sigmoid
-            out.update(classification_metrics(y_t, probs))
+            out.update(classification_metrics(y_t, _sigmoid(logits_all[:, 0])))
         else:
             out.update(regression_metrics(y_t, logits_all[:, 0]))
     else:
-        probs = 1.0 / (1.0 + np.exp(-logits_all))
         if task_type == "classification":
-            mt = multitask_metrics(y_all, probs, "classification")
+            mt = multitask_metrics(y_all, _sigmoid(logits_all), "classification")
             out.update({"roc_auc": mt["mean_roc_auc"], "pr_auc": mt["mean_pr_auc"]})
         else:
             mt = multitask_metrics(y_all, logits_all, "regression")

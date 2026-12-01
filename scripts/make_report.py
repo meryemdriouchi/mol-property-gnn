@@ -115,6 +115,7 @@ def main() -> None:
     gnn = load("gnn_bbbp.csv")
     for ds in ("tox21", "esol"):
         gnn = pd.concat([gnn, load(f"gnn_{ds}.csv")], ignore_index=True)
+    gnn = pd.concat([gnn, load("gnn_bbbp_pretrained.csv")], ignore_index=True)
     baselines = load("baselines.csv")
     ablations = load("ablations.csv")
     lowdata = load("lowdata.csv")
