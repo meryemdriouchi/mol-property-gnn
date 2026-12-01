@@ -1,0 +1,38 @@
+# Downloaded datasets (never commit raw data) - the bundled sample file
+# data/sample_smiles.txt is re-included below on purpose.
+data/raw/
+data/cache/
+data/tu/
+data/*.pkl
+data/*.csv
+data/pretrain_corpus.txt
+!data/sample_smiles.txt
+
+# Per-run JSON logs are regenerable; CSVs/figures/report stay in git.
+results/runs/
+
+# Model checkpoints and large binary artifacts
+checkpoints/*.pt
+*.pt
+*.pth
+
+# Python bytecode and packaging artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Virtual environments (never commit your venv)
+.venv/
+venv/
+env/
+
+# Jupyter notebook checkpoints (auto-saved copies)
+.ipynb_checkpoints/
+
+# Local environment files (may contain secrets)
+.env
+
+# OS noise
+.DS_Store

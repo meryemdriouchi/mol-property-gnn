@@ -1,0 +1,18 @@
+# Python 3.13 (developed and tested on 3.13.9, macOS arm64; 3.10+ should work).
+# Exact pins from the development environment. torch installs the default
+# CPU/MPS build on macOS; for CUDA builds see https://pytorch.org/get-started/locally/
+# NOTE: rdkit is pinned to the 2025.9 line - the 2026.9.x wheels ship a broken
+# MurckoDecompose binding ("bad any cast") which this project needs for
+# scaffold splits.
+torch==2.15.0
+torch_geometric==2.8.1
+rdkit==2025.9.6
+scikit-learn==1.9.1
+xgboost==3.4.1
+pandas==3.1.1
+numpy==2.5.5
+matplotlib==3.11.2
+pyyaml==6.0.4
+tqdm==4.70.1
+pytest==9.2.0
+tabulate==0.10.0
